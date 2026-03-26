@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>UPC Explorer</title>
+    <link rel="stylesheet" href="/static/css/style.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+</head>
+<body>
+    <!-- Sidebar -->
+    <nav class="sidebar">
+        <div class="sidebar-logo">
+            <div class="logo-icon">U</div>
+        </div>
+        <div class="sidebar-nav">
+            <button class="nav-btn active" data-view="home" title="Inicio">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 9l9-7 9 7v11a2 2 0 01-2 2H5a2 2 0 01-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+            </button>
+            <button class="nav-btn" data-view="history" title="Historial">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+            </button>
+        </div>
+    </nav>
+
+    <!-- Main Content -->
+    <main class="main">
+        <!-- Home View -->
+        <div id="view-home" class="view active">
+            <!-- Stats Bar -->
+            <div class="stats-bar" id="stats-bar" style="display:none;">
+                <div class="stat-card">
+                    <div class="stat-label">Productos</div>
+                    <div class="stat-value" id="stat-total">0</div>
+                </div>
+                <div class="stat-card stat-success">
+                    <div class="stat-label">Con dimensiones</div>
+                    <div class="stat-value" id="stat-with">0</div>
+                </div>
+                <div class="stat-card stat-warning">
+                    <div class="stat-label">Sin datos</div>
+                    <div class="stat-value" id="stat-without">0</div>
+                </div>
+                <div class="stat-card stat-info">
+                    <div class="stat-label">Categorias</div>
+                    <div class="stat-value" id="stat-categories">0</div>
+                </div>
+            </div>
+
+            <!-- Content Grid -->
+            <div class="content-grid" id="content-grid">
+                <!-- Upload Panel -->
+                <div class="panel upload-panel">
+                    <div class="panel-header">
+                        <h3>Subir archivo</h3>
+                    </div>
+                    <div class="upload-zone" id="upload-zone">
+                        <div class="upload-icon">
+                            <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="12" y1="18" x2="12" y2="12"/><polyline points="9 15 12 12 15 15"/></svg>
+                        </div>
+                        <p class="upload-text">Arrastra tu archivo Excel aqui</p>
+                        <p class="upload-subtext">o haz clic para seleccionar</p>
+                        <input type="file" id="file-input" accept=".xlsx,.xls" hidden>
+                    </div>
+                    <div class="upload-progress" id="upload-progress" style="display:none;">
+                        <div class="progress-bar">
+                            <div class="progress-fill" id="progress-fill"></div>
+                        </div>
+                        <p class="progress-text" id="progress-text">Procesando...</p>
+                    </div>
+
+                    <!-- Filters (shown after upload) -->
+                    <div class="filters" id="filters" style="display:none;">
+                        <div class="filter-group">
+                            <label>Categoria</label>
+                            <select id="filter-category">
+                                <option value="">Todas</option>
+                            </select>
+                        </div>
+                        <div class="filter-group">
+                            <label>Tipo envase</label>
+                            <select id="filter-type">
+                                <option value="">Todos</option>
+                            </select>
+                        </div>
+                        <div class="filter-group">
+                            <label>Buscar</label>
+                            <input type="text" id="filter-search" placeholder="Nombre o UPC...">
+                        </div>
+                    </div>
+
+                    <!-- Product Image Preview -->
+                    <div class="product-preview" id="product-preview" style="display:none;">
+                        <div class="panel-header">
+                            <h3>Imagen del producto</h3>
+                        </div>
+                        <div class="preview-content">
+                            <div class="preview-loading" id="preview-loading" style="display:none;">
+                                <div class="spinner"></div>
+                                <p>Buscando imagen...</p>
+                            </div>
+                            <div class="preview-image" id="preview-image" style="display:none;">
+                                <img id="product-img" src="" alt="Producto">
+                            </div>
+                            <div class="preview-no-image" id="preview-no-image" style="display:none;">
+                                <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="3" y="3" width="18" height="18" rx="2" ry="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg>
+                                <p>Imagen no disponible</p>
+                            </div>
+                            <div class="preview-info" id="preview-info">
+                                <div class="preview-name" id="preview-name"></div>
+                                <div class="preview-upc" id="preview-upc"></div>
+                                <div class="preview-dims" id="preview-dims"></div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Actions -->
+                    <div class="actions" id="actions" style="display:none;">
+                        <button class="btn btn-success" id="btn-download">
+                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+                            Descargar Excel
+                        </button>
+                        <button class="btn btn-secondary" id="btn-new">
+                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+                            Nuevo archivo
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Results Panel -->
+                <div class="panel results-panel" id="results-panel" style="display:none;">
+                    <div class="panel-header">
+                        <h3>Resultados</h3>
+                        <span class="results-count" id="results-count"></span>
+                    </div>
+                    <div class="table-wrapper">
+                        <table class="results-table" id="results-table">
+                            <thead>
+                                <tr>
+                                    <th>UPC</th>
+                                    <th>Nombre</th>
+                                    <th>Categoria</th>
+                                    <th>Marca</th>
+                                    <th>Ancho (cm)</th>
+                                    <th>Prof. (cm)</th>
+                                    <th>Alto (cm)</th>
+                                    <th>Tipo</th>
+                                </tr>
+                            </thead>
+                            <tbody id="results-body">
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Empty State -->
+            <div class="empty-state" id="empty-state">
+                <div class="empty-icon">
+                    <svg width="64" height="64" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/><polyline points="10 9 9 9 8 9"/></svg>
+                </div>
+                <h2>Sube tu plantilla Excel</h2>
+                <p>Arrastra un archivo .xlsx con datos de productos UPC para obtener las dimensiones estimadas</p>
+            </div>
+        </div>
+
+        <!-- History View -->
+        <div id="view-history" class="view">
+            <div class="history-header">
+                <h2>Historial de archivos procesados</h2>
+                <button class="btn btn-secondary btn-sm" id="btn-clear-history">Limpiar historial</button>
+            </div>
+            <div class="history-list" id="history-list">
+                <div class="empty-state">
+                    <p>No hay archivos procesados aun</p>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <script src="/static/js/app.js"></script>
+</body>
+</html>

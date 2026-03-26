@@ -1,0 +1,12 @@
+__pycache__/
+*.pyc
+uploads/
+.superpowers/
+*.egg-info/
+dist/
+build/
+.env
+venv/
+generar_dimensiones.py
+UPC Danone.xlsx
+UPC Danone - Dimensiones.xlsx
